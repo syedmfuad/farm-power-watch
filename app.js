@@ -249,12 +249,23 @@ function initMap(terr, fac) {
   const canvas = L.canvas({ padding: 0.3 });
   fac.forEach((p) => {
     const op = p.s === "op";
-    const r = p.mw ? Math.min(10, 2 + Math.sqrt(p.mw) / 3) : 2.5;
+    const r = p.mw ? Math.min(11, 3 + Math.sqrt(p.mw) / 3) : 3.2;
+    const loc = [p.co ? esc(p.co) + " County" : null, p.st ? esc(p.st) : null].filter(Boolean).join(", ");
+    const capLine = (p.mw ? Math.round(p.mw).toLocaleString() + " MW" : "capacity not reported")
+      + " &middot; " + (op ? "operating" : "planned");
+    const showOp = p.op && !String(p.nm).toLowerCase().startsWith(String(p.op).toLowerCase());
+    const tip = [
+      `<b>${esc(p.nm)}</b>`,
+      showOp ? `operated by ${esc(p.op)}` : null,
+      capLine,
+      loc || null,
+      p.yr ? (op ? `online since ${p.yr}` : `expected ${p.yr}`) : null,
+    ].filter(Boolean).join("<br>");
     L.circleMarker(p.ll, {
       renderer: canvas, radius: r,
       color: op ? "#3a3a38" : "#BA7517", weight: op ? 0 : 1.2,
       fillColor: op ? "#3a3a38" : "transparent", fillOpacity: op ? 0.55 : 0.9,
-    }).bindTooltip(`${esc(p.nm)}${p.op ? " · " + esc(p.op) : ""}${p.mw ? " · " + Math.round(p.mw) + " MW" : ""} (${op ? "operating" : "planned"})`)
+    }).bindTooltip(tip, { className: "fac-tip", direction: "top", offset: [0, -2], opacity: 1 })
       .addTo(map);
   });
 

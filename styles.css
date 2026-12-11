@@ -101,3 +101,14 @@ a { color: var(--accent-deep); }
   .controls { grid-template-columns: 1fr; gap: 4px; }
   #map { height: 360px; }
 }
+
+/* data-center hover card on the map */
+.leaflet-tooltip.fac-tip {
+  background: var(--card); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 8px;
+  padding: 7px 10px; width: max-content; max-width: 250px; white-space: normal;
+  font: 12.5px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.16);
+}
+.leaflet-tooltip.fac-tip b { font-size: 13px; color: var(--ink); }
+.leaflet-tooltip.fac-tip::before { display: none; }
