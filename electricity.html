@@ -88,6 +88,29 @@
   </div>
 </section>
 
+<section id="model-section">
+  <h3>Model a data center <span class="tag tag-scen">estimator</span></h3>
+  <p class="muted small">Plug in a proposed data center and see the estimated effect on local farm
+  electricity prices, straight from the study model. It works anywhere; the defaults describe a
+  large hyperscale campus like the ones proposed in Alabama's Black Belt.</p>
+  <div class="panel">
+    <div class="controls">
+      <label for="m-mw">Data center capacity (MW)</label>
+      <input id="m-mw" type="number" min="0" step="50" value="1000">
+      <label for="m-lf">Load factor (%)</label>
+      <input id="m-lf" type="number" min="10" max="100" step="5" value="90">
+      <label for="m-base">Capacity already on this utility (MW)</label>
+      <input id="m-base" type="number" min="0" step="50" value="0">
+      <label for="m-state">Typical farm (sets the bill)</label>
+      <select id="m-state"></select>
+      <label for="m-spend">Farm power &amp; utilities spend ($/yr)</label>
+      <input id="m-spend" type="number" min="0" step="100" value="8726">
+    </div>
+    <div class="cards" id="model-cards"></div>
+    <p class="muted small" id="model-note" style="margin:10px 0 0"></p>
+  </div>
+</section>
+
 <section id="map-section">
   <h3>National picture</h3>
   <p class="muted small">Utility territories shaded by the estimated ag electricity-price effect,

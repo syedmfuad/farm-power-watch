@@ -12,6 +12,7 @@ const REF_MW = 364;       // study's reference capacity
 const GROWTH = { low: 0.130, central: 0.207, high: 0.269 }; // LBNL load-growth scenarios
 const BASE_YEAR = 2026;
 const NAT_SPEND_FALLBACK = 8726;
+const HOME_KWH = 11000;   // a typical U.S. home's annual electricity use (for the demand context)
 
 // association in % on the ag price for a given operating-MW exposure
 const pctEff = (beta, mw) => (Math.exp(beta * Math.log1p(Math.max(0, mw))) - 1) * 100;
@@ -66,6 +67,7 @@ async function boot() {
   document.getElementById("yr").addEventListener("input", renderProj);
   document.getElementById("scen").addEventListener("change", renderProj);
   document.getElementById("spend").addEventListener("input", renderFarm);
+  initModel();
   if (byId[7140]) select(byId[7140], null, false);   // Georgia Power (a paper case)
 }
 
@@ -215,6 +217,64 @@ function renderFarm() {
     card(`Added to your bill by ${yr} <span class="tag tag-scen">scenario</span>`,
       fmtUsd(pMid / 100 * spend) + "/yr", "drag the year slider above", "up"),
   ].join("");
+}
+
+/* ---------- data-center estimator (standalone, works without a selection) ---------- */
+function initModel() {
+  const sel = document.getElementById("m-state");
+  if (!sel) return;
+  const opts = [`<option value="">U.S. average</option>`];
+  Object.keys(STATES).sort().forEach((st) => {
+    if (STATES[st] && STATES[st].spend) opts.push(`<option value="${esc(st)}">${esc(st)}</option>`);
+  });
+  sel.innerHTML = opts.join("");
+  sel.addEventListener("change", () => {
+    const st = sel.value;
+    document.getElementById("m-spend").value = (st && STATES[st]) ? STATES[st].spend : NAT_SPEND;
+    renderModel();
+  });
+  ["m-mw", "m-lf", "m-base", "m-spend"].forEach((id) =>
+    document.getElementById(id).addEventListener("input", renderModel));
+  renderModel();
+}
+
+function renderModel() {
+  const mw = Math.max(0, +document.getElementById("m-mw").value || 0);
+  const lf = Math.min(100, Math.max(0, +document.getElementById("m-lf").value || 0)) / 100;
+  const base = Math.max(0, +document.getElementById("m-base").value || 0);
+  const spend = Math.max(0, +document.getElementById("m-spend").value || NAT_SPEND);
+
+  // marginal effect of adding `mw` on a utility already carrying `base` MW
+  const delta = (beta) => pctEff(beta, base + mw) - pctEff(beta, base);
+  const mid = delta(BETA), lo = delta(BLO), hi = delta(BHI);
+
+  const avgLoad = mw * lf;                         // sustained draw, MW
+  const annualGWh = mw * 8.76 * lf;                // MW * 8,760 h * LF, in GWh
+  const homes = Math.round(annualGWh * 1e6 / HOME_KWH / 1000) * 1000;
+
+  const cards = [
+    card(`Estimated rise in the farm electricity price <span class="tag tag-est">estimated</span>`,
+      fmtPct(mid), `95% range ${fmtRange(lo, hi)}`, "up"),
+    card("Added to a typical farm's bill",
+      fmtUsd(mid / 100 * spend) + "/yr",
+      `range ${fmtUsd(lo / 100 * spend)} to ${fmtUsd(hi / 100 * spend)}/yr on a ${fmtUsd(spend)} bill`, "up"),
+    card("This data center's electricity use",
+      Math.round(annualGWh).toLocaleString("en-US") + " GWh/yr",
+      `${fmtMw(avgLoad)} average load &middot; about ${homes.toLocaleString("en-US")} homes' worth`),
+  ];
+  if (base > 0) {
+    cards.push(card("Farm-price effect at the new total",
+      fmtPct(pctEff(BETA, base + mw)),
+      `${fmtMw(base + mw)} total data center load on this utility`, "up"));
+  }
+  document.getElementById("model-cards").innerHTML = cards.join("");
+
+  document.getElementById("model-note").innerHTML =
+    `The price estimate uses the study's coefficient on a utility's operating data center capacity, ` +
+    `applied to the ${fmtMw(mw)} entered${base > 0 ? ` on top of ${fmtMw(base)} already there` : ""}. ` +
+    `Load factor sets the energy use (capacity &times; load factor &times; 8,760 h), not the price effect, ` +
+    `which the study identifies from capacity. Estimates are associations, strongest where capacity is ` +
+    `largest; the 95% range can include no change.`;
 }
 
 /* ---------- map ---------- */
