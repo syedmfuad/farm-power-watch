@@ -306,10 +306,15 @@ function initMap(terr, fac) {
     },
   }).addTo(map);
 
-  const canvas = L.canvas({ padding: 0.3 });
+  // Data-center dots live on their own SVG pane ABOVE the territory polygons, so each
+  // dot catches its own hover and click while the gaps between them fall through to the
+  // territory below. (Canvas dots sat under the territory and never received the mouse.)
+  map.createPane("dc");
+  map.getPane("dc").style.zIndex = 450;
+  const dcRenderer = L.svg({ pane: "dc", padding: 0.5 });
   fac.forEach((p) => {
     const op = p.s === "op";
-    const r = p.mw ? Math.min(11, 3 + Math.sqrt(p.mw) / 3) : 3.2;
+    const r = p.mw ? Math.min(11, 3 + Math.sqrt(p.mw) / 3) : 3.4;
     const loc = [p.co ? esc(p.co) + " County" : null, p.st ? esc(p.st) : null].filter(Boolean).join(", ");
     const capLine = (p.mw ? Math.round(p.mw).toLocaleString() + " MW" : "capacity not reported")
       + " &middot; " + (op ? "operating" : "planned");
@@ -322,10 +327,12 @@ function initMap(terr, fac) {
       p.yr ? (op ? `online since ${p.yr}` : `expected ${p.yr}`) : null,
     ].filter(Boolean).join("<br>");
     L.circleMarker(p.ll, {
-      renderer: canvas, radius: r,
-      color: op ? "#3a3a38" : "#BA7517", weight: op ? 0 : 1.2,
-      fillColor: op ? "#3a3a38" : "transparent", fillOpacity: op ? 0.55 : 0.9,
-    }).bindTooltip(tip, { className: "fac-tip", direction: "top", offset: [0, -2], opacity: 1 })
+      renderer: dcRenderer, pane: "dc", radius: r,
+      color: op ? "#2b2b29" : "#9a5a12", weight: op ? 0.8 : 1.4,
+      fillColor: op ? "#3a3a38" : "#e8a24a", fillOpacity: op ? 0.7 : 0.28,
+    })
+      .bindTooltip(tip, { className: "fac-tip", direction: "top", offset: [0, -2], opacity: 1 })
+      .bindPopup(tip, { className: "fac-pop" })
       .addTo(map);
   });
 
