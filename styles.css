@@ -112,3 +112,69 @@ a { color: var(--accent-deep); }
 }
 .leaflet-tooltip.fac-tip b { font-size: 13px; color: var(--ink); }
 .leaflet-tooltip.fac-tip::before { display: none; }
+
+/* ---------- Farm Hotspots page ---------- */
+body.wide { max-width: 1040px; }
+.hs-ctrl-row { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; }
+.hs-ctrl { display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; color: var(--muted); }
+.hs-ctrl b { color: var(--ink); }
+.hs-ctrl select {
+  height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px;
+  font-size: 14px; background: var(--card); min-width: 220px;
+}
+.hs-ctrl-grow { flex: 1 1 260px; }
+.hs-ctrl input[type=range] { width: 100%; accent-color: var(--accent); }
+.hs-check { font-size: 13px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+#hs-types, #hs-map-section, #hs-table-section { margin-top: 26px; }
+
+.hs-bars {
+  display: grid; grid-template-columns: minmax(150px, 230px) 1fr 120px;
+  gap: 5px 14px; align-items: center; margin: 12px 0 6px; font-size: 13.5px;
+}
+.hs-bars .hd { font-size: 12px; color: var(--muted); padding-bottom: 2px; border-bottom: 1px solid var(--line); align-self: end; }
+.hs-bars .lab { color: var(--ink); }
+.hs-bar-cell { display: flex; align-items: center; min-height: 20px; }
+.hs-bar { height: 14px; border-radius: 0 4px 4px 0; background: #1b64be; flex: none; }
+.hs-bar.dim { background: #b9cde3; }
+.hs-bar-val { margin-left: 7px; font-size: 12.5px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.hs-share { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+
+.hs-map-bar { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+.hs-map-bar > p { margin: 0; flex: 1 1 420px; }
+.hs-map-opts { display: flex; gap: 14px; align-items: center; }
+.hs-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--card); }
+.hs-seg button {
+  border: 0; background: transparent; padding: 7px 12px; font: inherit; font-size: 13px;
+  color: var(--muted); cursor: pointer;
+}
+.hs-seg button + button { border-left: 1px solid var(--line); }
+.hs-seg button.on { background: var(--ink); color: #fff; }
+#hs-map { height: 540px; border-radius: 14px; border: 1px solid var(--line); margin-top: 10px; }
+.hs-legend-title { color: var(--ink); font-weight: 600; }
+.legend .ol { display: inline-block; width: 14px; height: 14px; border: 2px solid #993c1d; border-radius: 3px; margin-right: 5px; vertical-align: -3px; box-sizing: border-box; }
+.leaflet-tooltip.fac-tip.hs-tip { max-width: 300px; }
+.badge.hot { background: #fbe7de; color: var(--accent-deep); font-size: 11px; padding: 1px 8px; font-weight: 600; }
+
+.hs-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); margin-top: 10px; }
+.hs-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.hs-table th, .hs-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.hs-table th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--bg); }
+.hs-table th[data-k] { cursor: pointer; }
+.hs-table th[data-k]:hover { color: var(--ink); }
+.hs-table th.sorted { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.hs-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.hs-table .sub { display: block; color: var(--muted); font-size: 11.5px; font-weight: 400; }
+.hs-table tbody tr { cursor: pointer; }
+.hs-table tbody tr:hover td { background: var(--bg); }
+.hs-table tbody tr.sel td { background: #fdf0e8; }
+.hs-chip { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+.hs-more {
+  border: 1px solid var(--line); background: var(--card); border-radius: 8px;
+  padding: 6px 12px; cursor: pointer; font-size: 13px; margin-top: 4px;
+}
+
+@media (max-width: 700px) {
+  .hs-hide-sm { display: none; }
+  .hs-bars { grid-template-columns: 120px 1fr 70px; font-size: 12.5px; }
+  #hs-map { height: 420px; }
+}

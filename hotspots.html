@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm Hotspots · which farm economies are most exposed to electricity prices</title>
+<meta name="description" content="County by county, which farm economies depend most on electricity given what they produce, and where that overlaps with data center growth on the local utility.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="wide">
+<style>
+.obs-nav{display:flex;align-items:center;gap:4px;background:#0f172a;padding:0 18px;height:46px;font-family:system-ui,sans-serif;position:sticky;top:0;z-index:9999}
+.obs-nav .obs-brand{font-weight:700;font-size:13.5px;color:#fff;margin-right:16px}
+.obs-nav a{color:#cbd5e1;text-decoration:none;padding:7px 13px;border-radius:8px;font-size:13px;font-weight:600}
+.obs-nav a:hover{background:#1e293b;color:#fff}
+.obs-nav a.active{background:#d97706;color:#fff}
+.obs-nav .spacer{flex:1}.obs-nav .tag{font-size:11px;color:#94a3b8}
+</style>
+<nav class="obs-nav">
+  <span class="obs-brand">DC × Agriculture Observatory</span>
+  <a href="index.html">Overview</a>
+  <a href="electricity.html">Electricity</a>
+  <a href="hotspots.html" class="active">Hotspots</a>
+  <a href="land_map.html">Land</a>
+  <a href="water_map.html">Water</a>
+  <span class="spacer"></span><span class="tag">preliminary research · 2026</span>
+</nav>
+<header>
+  <h1>Farm Hotspots</h1>
+  <p class="sub">Some kinds of farming run on far more electricity than others. Poultry houses,
+  greenhouses, irrigated orchards and catfish ponds feel a power price increase much sooner than a
+  corn farm or a cow-calf ranch. Pick a state to see which counties' farm economies are most
+  exposed, given what they produce, and where that overlaps with data center growth on the local
+  utility. <a href="#hs-methods">How this is built</a></p>
+</header>
+
+<section class="panel" id="hs-controls">
+  <div class="hs-ctrl-row">
+    <label class="hs-ctrl">State
+      <select id="hs-state" aria-label="State"></select>
+    </label>
+    <label class="hs-ctrl hs-ctrl-grow"><span>If farm electricity prices rose by <b id="hs-pct-out" class="mono">10%</b></span>
+      <input id="hs-pct" type="range" min="1" max="30" step="1" value="10" aria-label="Electricity price increase, percent">
+    </label>
+  </div>
+  <div class="cards" id="hs-cards"></div>
+</section>
+
+<section id="hs-types">
+  <h3>Which farms are most exposed <span id="hs-types-geo" class="muted"></span></h3>
+  <p class="muted small">Utilities as a share of farm cash expenses, by the type of farm (what it
+  mainly produces), U.S. average for 2021 to 2024. Utilities are mostly electricity; the rest is
+  water, phone and internet. Hover a row for what drives it.</p>
+  <div id="hs-bars" class="hs-bars" role="table" aria-label="Utilities share of farm cash expenses by type of farm"></div>
+  <p class="muted small" id="hs-bars-note"></p>
+</section>
+
+<section id="hs-map-section">
+  <h3>County exposure</h3>
+  <div class="hs-map-bar">
+    <p class="muted small">Counties shaded by their <b>farm-mix index</b>: the share of farm costs going
+    to utilities that their mix of products implies. Outlined counties are <b>hotspots</b>, where an
+    electricity-intensive farm mix meets heavy data center load on the main electric utility. Hover a
+    county for detail; click it to find it in the table.</p>
+    <div class="hs-map-opts">
+      <span class="hs-seg" id="hs-measure" role="group" aria-label="Shade counties by">
+        <button type="button" data-m="mx" class="on" aria-pressed="true">Farm mix</button>
+        <button type="button" data-m="dep" aria-pressed="false">Measured spending</button>
+      </span>
+      <label class="hs-check"><input id="hs-dots" type="checkbox" checked> Data centers</label>
+    </div>
+  </div>
+  <div id="hs-map"></div>
+  <div class="legend" id="hs-legend"></div>
+</section>
+
+<section id="hs-table-section">
+  <h3 id="hs-table-title">Counties ranked by exposure</h3>
+  <p class="muted small" id="hs-table-note"></p>
+  <div class="hs-table-wrap">
+    <table class="hs-table" id="hs-table">
+      <thead><tr>
+        <th data-k="name" scope="col">County</th>
+        <th scope="col" class="hs-hide-sm">Main farm products<span class="sub">share of farm sales</span></th>
+        <th scope="col">Biggest power users<span class="sub">share of est. farm power bill</span></th>
+        <th data-k="mx" scope="col" class="num">Farm-mix index</th>
+        <th data-k="dep" scope="col" class="num hs-hide-sm">Measured utilities share</th>
+        <th data-k="add" scope="col" class="num"><span id="hs-add-h">Added cost</span><span class="sub">all farms in county, per year</span></th>
+        <th data-k="mw" scope="col" class="num hs-hide-sm">Data center load on main utility<span class="sub">operating / planned</span></th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="small"><button id="hs-more" class="hs-more" type="button" hidden>Show all</button></p>
+</section>
+
+<section id="hs-methods">
+  <h3>How this is built</h3>
+  <p><b>Which farms are most exposed.</b> Utilities spending as a share of cash expenses for farms
+  classified by what they mainly produce, from USDA's Agricultural Resource Management Survey (ARMS),
+  pooled over 2021 to 2024. The estimates for hog, wheat and cotton, tobacco and peanut farms are
+  the least precise.</p>
+  <p><b>Farm-mix index.</b> For each county, the share of farm costs that would go to utilities if
+  each product in the county's 2022 Census of Agriculture sales were produced the way the average
+  U.S. farm of that type produces it. Each farm type's utilities and expenses are scaled per dollar
+  of Census sales, which matters for contract poultry: the Census values those birds at full value,
+  while the grower's own income is the contract fee. Grains are treated as one group because they
+  are grown together on the same farms. Counties where less than half of farm sales is published are
+  left blank.</p>
+  <p><b>Measured spending</b> is each county's actual farm utilities expense as a share of farm
+  operating expenses (2022 Census of Agriculture). It runs higher where farms are small, because
+  household-scale electricity and phone bills weigh more on a small operation, and where irrigation
+  is common. It runs lower in contract poultry counties: the Census records about $48 billion of
+  operating expenses for poultry farms, roughly 4.7 times what ARMS finds growers paying themselves,
+  consistent with counting the feed and birds the integrator supplies, while the grower still pays
+  the power bill. The two measures agree only moderately (correlation 0.48 across counties, weighted
+  by farm sales), so the index says which counties are exposed <em>because of what they produce</em>,
+  not what every farm there pays.</p>
+  <p><b>Biggest power users</b> splits the county's estimated farm utilities bill across its
+  products using the same per-dollar rates; products whose county sales are withheld for
+  confidentiality are left out. <b>Added cost</b> is a stress test, not a forecast: the price
+  increase you choose, applied to the electricity part of all farm utilities spending in the county
+  (<span id="hs-elec">57.7%</span> nationally), and compared with the county's net cash farm income.
+  It does not use the study's estimated data center effect.</p>
+  <p><b>Data center load on main utility</b> is operating and planned capacity (Cleanview) on the
+  utility that serves most of the county. Many farms are served by a different utility, often a
+  cooperative, which may buy its power from a supplier carrying the same load. A county is a
+  <b>hotspot</b> when it has a <span id="hs-rule">farm-mix index in the top quarter of counties and
+  a main utility in the top quarter for data center load</span>.</p>
+  <p class="muted small">Alaska, Hawaii and Connecticut are not shown (Connecticut's 2022 Census
+  reports planning regions instead of counties). Data: USDA NASS 2022 Census of Agriculture; USDA ERS
+  ARMS farm income statements by production specialty, 2021 to 2024; Cleanview data center census;
+  EIA-861 service territories. Source: <em>Data Centers and Agricultural Electricity Prices</em> (2026).</p>
+</section>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="data/data.js"></script>
+<script src="data/hotspots.js"></script>
+<script src="hotspots_app.js"></script>
+</body>
+</html>
